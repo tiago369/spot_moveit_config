@@ -1,0 +1,29 @@
+joint_limits:
+  arm_sh0:
+    has_velocity_limits: true
+    max_velocity: 1.0
+    has_acceleration_limits: false
+  arm_sh1:
+    has_velocity_limits: true
+    max_velocity: 1.0
+    has_acceleration_limits: false
+  arm_el0:
+    has_velocity_limits: true
+    max_velocity: 1.0
+    has_acceleration_limits: false
+  arm_el1:
+    has_velocity_limits: true
+    max_velocity: 1.0
+    has_acceleration_limits: false
+  arm_wr0:
+    has_velocity_limits: true
+    max_velocity: 1.0
+    has_acceleration_limits: false
+  arm_wr1:
+    has_velocity_limits: true
+    max_velocity: 1.0
+    has_acceleration_limits: false
+  arm_f1x:
+    has_velocity_limits: true
+    max_velocity: 1.0
+    has_acceleration_limits: false

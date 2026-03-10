@@ -1,0 +1,211 @@
+<?xml version="1.0" ?>
+<robot name="spot">
+
+  <!-- GROUPS -->
+  <group name="arm">
+    <joint name="arm_sh0" />
+    <joint name="arm_sh1" />
+    <joint name="arm_el0" />
+    <joint name="arm_el1" />
+    <joint name="arm_wr0" />
+    <joint name="arm_wr1" />
+  </group>
+
+  <group name="gripper">
+    <joint name="arm_f1x" />
+  </group>
+
+  <!-- END EFFECTOR -->
+  <end_effector name="hand" parent_link="arm_link_wr1" group="gripper" parent_group="arm" />
+
+  <!-- VIRTUAL JOINT -->
+  <virtual_joint name="world_joint" type="fixed" parent_frame="world" child_link="body" />
+
+  <!-- ROBOT POSES -->
+  <group_state name="stow" group="arm">
+    <joint name="arm_sh0" value="0" />
+    <joint name="arm_sh1" value="-3.14" />
+    <joint name="arm_el0" value="3.14" />
+    <joint name="arm_el1" value="0" />
+    <joint name="arm_wr0" value="0" />
+    <joint name="arm_wr1" value="0" />
+  </group_state>
+
+  <group_state name="ready" group="arm">
+    <joint name="arm_sh0" value="0" />
+    <joint name="arm_sh1" value="-0.5" />
+    <joint name="arm_el0" value="0.5" />
+    <joint name="arm_el1" value="0" />
+    <joint name="arm_wr0" value="0" />
+    <joint name="arm_wr1" value="0" />
+  </group_state>
+
+  <group_state name="open" group="gripper">
+    <joint name="arm_f1x" value="0" />
+  </group_state>
+
+  <group_state name="closed" group="gripper">
+    <joint name="arm_f1x" value="-1.57" />
+  </group_state>
+
+  <!-- DISABLE COLLISIONS - links adjacentes -->
+  <disable_collisions link1="body" link2="arm_link_sh0" reason="Adjacent" />
+  <disable_collisions link1="arm_link_sh0" link2="arm_link_sh1" reason="Adjacent" />
+  <disable_collisions link1="arm_link_sh1" link2="arm_link_hr0" reason="Adjacent" />
+  <disable_collisions link1="arm_link_hr0" link2="arm_link_el0" reason="Adjacent" />
+  <disable_collisions link1="arm_link_el0" link2="arm_link_el1" reason="Adjacent" />
+  <disable_collisions link1="arm_link_el1" link2="arm_link_wr0" reason="Adjacent" />
+  <disable_collisions link1="arm_link_wr0" link2="arm_link_wr1" reason="Adjacent" />
+  <disable_collisions link1="arm_link_wr1" link2="arm_link_fngr" reason="Adjacent" />
+  <disable_collisions link1="arm_link_fngr" link2="arm_link_jaw" reason="Adjacent" />
+
+  <!-- Braço vs corpo (posição stow) -->
+  <disable_collisions link1="arm_link_sh0" link2="body" reason="Adjacent" />
+  <disable_collisions link1="arm_link_sh1" link2="body" reason="Never" />
+  <disable_collisions link1="arm_link_hr0" link2="body" reason="Never" />
+  <disable_collisions link1="arm_link_el0" link2="body" reason="Never" />
+  <disable_collisions link1="arm_link_el1" link2="body" reason="Never" />
+  <disable_collisions link1="arm_link_wr0" link2="body" reason="Never" />
+  <disable_collisions link1="arm_link_wr1" link2="body" reason="Never" />
+  <disable_collisions link1="arm_link_fngr" link2="body" reason="Never" />
+  <disable_collisions link1="arm_link_jaw" link2="body" reason="Never" />
+
+  <!-- Braço vs trilhos -->
+  <disable_collisions link1="arm_link_sh0" link2="front_rail" reason="Never" />
+  <disable_collisions link1="arm_link_sh1" link2="front_rail" reason="Never" />
+  <disable_collisions link1="arm_link_hr0" link2="front_rail" reason="Never" />
+  <disable_collisions link1="arm_link_el0" link2="front_rail" reason="Never" />
+  <disable_collisions link1="arm_link_el1" link2="front_rail" reason="Never" />
+  <disable_collisions link1="arm_link_wr0" link2="front_rail" reason="Never" />
+  <disable_collisions link1="arm_link_wr1" link2="front_rail" reason="Never" />
+  <disable_collisions link1="arm_link_sh0" link2="rear_rail" reason="Never" />
+  <disable_collisions link1="arm_link_sh1" link2="rear_rail" reason="Never" />
+  <!-- flat_body, back, feet_center vs tudo -->
+  <disable_collisions link1="flat_body" link2="body" reason="Adjacent" />
+  <disable_collisions link1="flat_body" link2="base_link" reason="Never" />
+  <disable_collisions link1="flat_body" link2="arm_link_sh0" reason="Never" />
+  <disable_collisions link1="flat_body" link2="arm_link_sh1" reason="Never" />
+  <disable_collisions link1="flat_body" link2="arm_link_hr0" reason="Never" />
+  <disable_collisions link1="flat_body" link2="arm_link_el0" reason="Never" />
+  <disable_collisions link1="flat_body" link2="arm_link_el1" reason="Never" />
+  <disable_collisions link1="flat_body" link2="arm_link_wr0" reason="Never" />
+  <disable_collisions link1="flat_body" link2="arm_link_wr1" reason="Never" />
+  <disable_collisions link1="flat_body" link2="front_left_hip" reason="Never" />
+  <disable_collisions link1="flat_body" link2="front_right_hip" reason="Never" />
+  <disable_collisions link1="flat_body" link2="rear_left_hip" reason="Never" />
+  <disable_collisions link1="flat_body" link2="rear_right_hip" reason="Never" />
+  <disable_collisions link1="flat_body" link2="front_rail" reason="Never" />
+  <disable_collisions link1="flat_body" link2="rear_rail" reason="Never" />
+  <disable_collisions link1="back" link2="body" reason="Adjacent" />
+  <disable_collisions link1="back" link2="flat_body" reason="Never" />
+  <disable_collisions link1="back" link2="arm_link_sh0" reason="Never" />
+  <disable_collisions link1="back" link2="arm_link_sh1" reason="Never" />
+  <disable_collisions link1="back" link2="arm_link_hr0" reason="Never" />
+  <disable_collisions link1="back_fisheye" link2="body" reason="Adjacent" />
+  <disable_collisions link1="back_fisheye" link2="back" reason="Adjacent" />
+  <disable_collisions link1="feet_center" link2="body" reason="Never" />
+  <disable_collisions link1="feet_center" link2="base_link" reason="Never" />
+
+  <!-- Arm links entre si (não adjacentes) -->
+  <disable_collisions link1="arm_link_sh0" link2="arm_link_hr0" reason="Never" />
+  <disable_collisions link1="arm_link_sh0" link2="arm_link_el0" reason="Never" />
+  <disable_collisions link1="arm_link_sh0" link2="arm_link_el1" reason="Never" />
+  <disable_collisions link1="arm_link_sh0" link2="arm_link_wr0" reason="Never" />
+  <disable_collisions link1="arm_link_sh0" link2="arm_link_wr1" reason="Never" />
+  <disable_collisions link1="arm_link_sh0" link2="arm_link_fngr" reason="Never" />
+  <disable_collisions link1="arm_link_sh1" link2="arm_link_el0" reason="Never" />
+  <disable_collisions link1="arm_link_sh1" link2="arm_link_el1" reason="Never" />
+  <disable_collisions link1="arm_link_sh1" link2="arm_link_wr0" reason="Never" />
+  <disable_collisions link1="arm_link_sh1" link2="arm_link_wr1" reason="Never" />
+  <disable_collisions link1="arm_link_hr0" link2="arm_link_el1" reason="Never" />
+  <disable_collisions link1="arm_link_hr0" link2="arm_link_wr0" reason="Never" />
+  <disable_collisions link1="arm_link_hr0" link2="arm_link_wr1" reason="Never" />
+  <disable_collisions link1="arm_link_el0" link2="arm_link_wr0" reason="Never" />
+  <disable_collisions link1="arm_link_el0" link2="arm_link_wr1" reason="Never" />
+  <disable_collisions link1="arm_link_el1" link2="arm_link_wr1" reason="Never" />
+
+  <!-- Braço vs pernas dianteiras (posição stow colide) -->
+  <disable_collisions link1="arm_link_sh0" link2="front_left_hip" reason="Never" />
+  <disable_collisions link1="arm_link_sh0" link2="front_right_hip" reason="Never" />
+  <disable_collisions link1="arm_link_sh1" link2="front_left_hip" reason="Never" />
+  <disable_collisions link1="arm_link_sh1" link2="front_right_hip" reason="Never" />
+  <disable_collisions link1="arm_link_hr0" link2="front_left_hip" reason="Never" />
+  <disable_collisions link1="arm_link_hr0" link2="front_right_hip" reason="Never" />
+  <disable_collisions link1="arm_link_el0" link2="front_left_hip" reason="Never" />
+  <disable_collisions link1="arm_link_el0" link2="front_right_hip" reason="Never" />
+  <disable_collisions link1="arm_link_el0" link2="front_left_upper_leg" reason="Never" />
+  <disable_collisions link1="arm_link_el0" link2="front_right_upper_leg" reason="Never" />
+  <disable_collisions link1="arm_link_el1" link2="front_left_hip" reason="Never" />
+  <disable_collisions link1="arm_link_el1" link2="front_right_hip" reason="Never" />
+  <disable_collisions link1="arm_link_el1" link2="front_left_upper_leg" reason="Never" />
+  <disable_collisions link1="arm_link_el1" link2="front_right_upper_leg" reason="Never" />
+  <disable_collisions link1="arm_link_wr0" link2="front_left_upper_leg" reason="Never" />
+  <disable_collisions link1="arm_link_wr0" link2="front_right_upper_leg" reason="Never" />
+  <disable_collisions link1="arm_link_wr1" link2="front_left_upper_leg" reason="Never" />
+  <disable_collisions link1="arm_link_wr1" link2="front_right_upper_leg" reason="Never" />
+
+  <!-- Pernas vs corpo (padrão) -->
+  <disable_collisions link1="body" link2="front_left_hip" reason="Adjacent" />
+  <disable_collisions link1="body" link2="front_right_hip" reason="Adjacent" />
+  <disable_collisions link1="body" link2="rear_left_hip" reason="Adjacent" />
+  <disable_collisions link1="body" link2="rear_right_hip" reason="Adjacent" />
+  <disable_collisions link1="body" link2="front_rail" reason="Adjacent" />
+  <disable_collisions link1="body" link2="rear_rail" reason="Adjacent" />
+  <disable_collisions link1="front_left_hip" link2="front_left_upper_leg" reason="Adjacent" />
+  <disable_collisions link1="front_right_hip" link2="front_right_upper_leg" reason="Adjacent" />
+  <disable_collisions link1="rear_left_hip" link2="rear_left_upper_leg" reason="Adjacent" />
+  <disable_collisions link1="rear_right_hip" link2="rear_right_upper_leg" reason="Adjacent" />
+  <disable_collisions link1="front_left_upper_leg" link2="front_left_lower_leg" reason="Adjacent" />
+  <disable_collisions link1="front_right_upper_leg" link2="front_right_lower_leg" reason="Adjacent" />
+  <disable_collisions link1="rear_left_upper_leg" link2="rear_left_lower_leg" reason="Adjacent" />
+  <disable_collisions link1="rear_right_upper_leg" link2="rear_right_lower_leg" reason="Adjacent" />
+
+  <!-- Pernas vs pernas (nunca colidem em operação normal) -->
+  <disable_collisions link1="front_left_hip" link2="front_right_hip" reason="Never" />
+  <disable_collisions link1="front_left_hip" link2="rear_left_hip" reason="Never" />
+  <disable_collisions link1="front_left_hip" link2="rear_right_hip" reason="Never" />
+  <disable_collisions link1="front_right_hip" link2="rear_left_hip" reason="Never" />
+  <disable_collisions link1="front_right_hip" link2="rear_right_hip" reason="Never" />
+  <disable_collisions link1="rear_left_hip" link2="rear_right_hip" reason="Never" />
+  <disable_collisions link1="front_left_upper_leg" link2="front_right_upper_leg" reason="Never" />
+  <disable_collisions link1="front_left_upper_leg" link2="rear_left_upper_leg" reason="Never" />
+  <disable_collisions link1="front_left_upper_leg" link2="rear_right_upper_leg" reason="Never" />
+  <disable_collisions link1="front_right_upper_leg" link2="rear_left_upper_leg" reason="Never" />
+  <disable_collisions link1="front_right_upper_leg" link2="rear_right_upper_leg" reason="Never" />
+  <disable_collisions link1="rear_left_upper_leg" link2="rear_right_upper_leg" reason="Never" />
+  <disable_collisions link1="front_left_lower_leg" link2="front_right_lower_leg" reason="Never" />
+  <disable_collisions link1="front_left_lower_leg" link2="rear_left_lower_leg" reason="Never" />
+  <disable_collisions link1="front_left_lower_leg" link2="rear_right_lower_leg" reason="Never" />
+  <disable_collisions link1="front_right_lower_leg" link2="rear_left_lower_leg" reason="Never" />
+  <disable_collisions link1="front_right_lower_leg" link2="rear_right_lower_leg" reason="Never" />
+  <disable_collisions link1="rear_left_lower_leg" link2="rear_right_lower_leg" reason="Never" />
+
+  <!-- Hip vs upper leg do lado oposto -->
+  <disable_collisions link1="front_left_hip" link2="front_right_upper_leg" reason="Never" />
+  <disable_collisions link1="front_right_hip" link2="front_left_upper_leg" reason="Never" />
+  <disable_collisions link1="rear_left_hip" link2="rear_right_upper_leg" reason="Never" />
+  <disable_collisions link1="rear_right_hip" link2="rear_left_upper_leg" reason="Never" />
+
+  <!-- Hip vs corpo -->
+  <disable_collisions link1="front_left_hip" link2="body" reason="Adjacent" />
+  <disable_collisions link1="front_right_hip" link2="body" reason="Adjacent" />
+  <disable_collisions link1="rear_left_hip" link2="body" reason="Adjacent" />
+  <disable_collisions link1="rear_right_hip" link2="body" reason="Adjacent" />
+
+  <!-- Upper leg vs corpo -->
+  <disable_collisions link1="front_left_upper_leg" link2="body" reason="Never" />
+  <disable_collisions link1="front_right_upper_leg" link2="body" reason="Never" />
+  <disable_collisions link1="rear_left_upper_leg" link2="body" reason="Never" />
+  <disable_collisions link1="rear_right_upper_leg" link2="body" reason="Never" />
+
+  <!-- Rails vs pernas -->
+  <disable_collisions link1="front_rail" link2="front_left_hip" reason="Never" />
+  <disable_collisions link1="front_rail" link2="front_right_hip" reason="Never" />
+  <disable_collisions link1="front_rail" link2="front_left_upper_leg" reason="Never" />
+  <disable_collisions link1="front_rail" link2="front_right_upper_leg" reason="Never" />
+  <disable_collisions link1="rear_rail" link2="rear_left_hip" reason="Never" />
+  <disable_collisions link1="rear_rail" link2="rear_right_hip" reason="Never" />
+  <disable_collisions link1="rear_rail" link2="rear_left_upper_leg" reason="Never" />
+  <disable_collisions link1="rear_rail" link2="rear_right_upper_leg" reason="Never" />
+
+</robot>
