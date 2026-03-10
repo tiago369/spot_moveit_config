@@ -13,6 +13,10 @@
   <depend>moveit_kinematics</depend>
   <depend>moveit_planners_ompl</depend>
   <depend>spot_description</depend>
+  <depend>rclpy</depend>
+  <depend>control_msgs</depend>
+  <depend>bosdyn_msgs</depend>
+  <depend>moveit_msgs</depend>
 
   <export>
     <build_type>ament_cmake</build_type>

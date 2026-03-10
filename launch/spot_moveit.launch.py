@@ -17,19 +17,16 @@ def generate_launch_description():
     moveit_config_dir = get_package_share_directory('spot_moveit_config')
     spot_description_dir = get_package_share_directory('spot_description')
 
-    # Processar xacro → URDF (com braço habilitado)
     xacro_file = os.path.join(spot_description_dir, 'urdf', 'spot.urdf.xacro')
     robot_description = xacro.process_file(
         xacro_file,
         mappings={'arm': 'true'}
     ).toxml()
 
-    # SRDF
     srdf_file = os.path.join(moveit_config_dir, 'config', 'spot.srdf')
     with open(srdf_file, 'r') as f:
         robot_description_semantic = f.read()
 
-    # Configs
     kinematics_yaml = load_yaml('spot_moveit_config', 'config/kinematics.yaml')
     joint_limits_yaml = load_yaml('spot_moveit_config', 'config/joint_limits.yaml')
     ompl_planning_yaml = load_yaml('spot_moveit_config', 'config/ompl_planning.yaml')
@@ -40,7 +37,6 @@ def generate_launch_description():
     robot_description_kinematics_param = {'robot_description_kinematics': kinematics_yaml}
     robot_description_planning_param = {'robot_description_planning': joint_limits_yaml}
 
-    # Move Group Node
     move_group_node = Node(
         package='moveit_ros_move_group',
         executable='move_group',
@@ -57,7 +53,6 @@ def generate_launch_description():
         ],
     )
 
-    # RViz
     rviz_config = os.path.join(moveit_config_dir, 'config', 'moveit.rviz')
     rviz_node = Node(
         package='rviz2',
@@ -71,7 +66,6 @@ def generate_launch_description():
         ],
     )
 
-    # Robot State Publisher (para TF)
     robot_state_publisher = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
@@ -79,7 +73,6 @@ def generate_launch_description():
         parameters=[robot_description_param],
     )
 
-    # Static TF: world -> body
     static_tf = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
@@ -87,9 +80,22 @@ def generate_launch_description():
         arguments=['0', '0', '0', '0', '0', '0', 'world', 'body'],
     )
 
+    arm_bridge_node = Node(
+        package='spot_moveit_config',
+        executable='arm_cartesian_bridge',
+        name='arm_cartesian_bridge',
+        output='screen',
+        parameters=[
+            robot_description_param,
+            robot_description_kinematics_param,
+            {'root_frame': 'body'},
+        ],
+    )
+
     return LaunchDescription([
         static_tf,
         robot_state_publisher,
         move_group_node,
+        arm_bridge_node,
         rviz_node,
     ])
