@@ -15,13 +15,18 @@ def load_yaml(package_name, file_path):
 
 def generate_launch_description():
     moveit_config_dir = get_package_share_directory('spot_moveit_config')
-    spot_description_dir = get_package_share_directory('spot_description')
+    spot_description_dir = get_package_share_directory('spot_empty_world')
 
-    xacro_file = os.path.join(spot_description_dir, 'urdf', 'spot.urdf.xacro')
-    robot_description = xacro.process_file(
-        xacro_file,
-        mappings={'arm': 'true'}
-    ).toxml()
+    urdf_file = os.path.join(spot_description_dir, 'models', 'simple_model_with_arm.urdf')
+    with open(urdf_file, 'r') as f:
+        robot_description = f.read()
+    
+    real_config_path = os.path.join(spot_description_dir, 'config', 'ros2_controllers.yaml')
+    
+    robot_description = robot_description.replace(
+        '$(find spot_empty_world)/config/ros2_controllers.yaml', 
+        real_config_path
+    )
 
     srdf_file = os.path.join(moveit_config_dir, 'config', 'spot.srdf')
     with open(srdf_file, 'r') as f:
@@ -49,7 +54,7 @@ def generate_launch_description():
             {'planning_pipelines': ['ompl']},
             {'ompl': ompl_planning_yaml},
             moveit_controllers_yaml,
-            {'use_sim_time': False},
+            {'use_sim_time': True},
         ],
     )
 
@@ -63,6 +68,7 @@ def generate_launch_description():
             robot_description_param,
             robot_description_semantic_param,
             robot_description_kinematics_param,
+            {'use_sim_time': True},
         ],
     )
 
@@ -89,12 +95,13 @@ def generate_launch_description():
             robot_description_param,
             robot_description_kinematics_param,
             {'root_frame': 'body'},
+            {'use_sim_time': True},
         ],
     )
 
     return LaunchDescription([
-        static_tf,
-        robot_state_publisher,
+        # static_tf,
+        # robot_state_publisher,
         move_group_node,
         arm_bridge_node,
         rviz_node,
