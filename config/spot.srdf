@@ -208,4 +208,33 @@
   <disable_collisions link1="rear_rail" link2="rear_left_upper_leg" reason="Never" />
   <disable_collisions link1="rear_rail" link2="rear_right_upper_leg" reason="Never" />
 
+  <disable_collisions link1="arm_link_sh0" link2="body" reason="Adjacent" />
+  <disable_collisions link1="arm_link_sh1" link2="body" reason="Never" />
+  <disable_collisions link1="arm_link_hr0" link2="body" reason="Never" />
+  <disable_collisions link1="arm_link_el0" link2="body" reason="Never" />
+  <disable_collisions link1="arm_link_el1" link2="body" reason="Never" />
+  <disable_collisions link1="arm_link_wr0" link2="body" reason="Never" />
+  <disable_collisions link1="arm_link_wr1" link2="body" reason="Never" />
+  <disable_collisions link1="arm_link_fngr" link2="body" reason="Never" />
+  <disable_collisions link1="arm_link_jaw" link2="body" reason="Never" />
+
+  <disable_collisions link1="base_link" link2="arm_link_sh0" reason="Never" />
+  <disable_collisions link1="base_link" link2="arm_link_sh1" reason="Never" />
+  <disable_collisions link1="base_link" link2="arm_link_hr0" reason="Never" />
+  <disable_collisions link1="base_link" link2="arm_link_el0" reason="Never" />
+  <disable_collisions link1="base_link" link2="arm_link_el1" reason="Never" />
+  <disable_collisions link1="base_link" link2="arm_link_wr0" reason="Never" />
+  <disable_collisions link1="base_link" link2="arm_link_wr1" reason="Never" />
+  <disable_collisions link1="base_link" link2="arm_link_fngr" reason="Never" />
+  <disable_collisions link1="base_link" link2="arm_link_jaw" reason="Never" />
+  <disable_collisions link1="base_link" link2="battery" reason="Adjacent" />
+  <disable_collisions link1="base_link" link2="front_left_hip" reason="Adjacent" />
+  <disable_collisions link1="base_link" link2="front_right_hip" reason="Adjacent" />
+  <disable_collisions link1="base_link" link2="rear_left_hip" reason="Adjacent" />
+  <disable_collisions link1="base_link" link2="rear_right_hip" reason="Adjacent" />
+  <disable_collisions link1="base_link" link2="front_left_upper_leg" reason="Never" />
+  <disable_collisions link1="base_link" link2="front_right_upper_leg" reason="Never" />
+  <disable_collisions link1="base_link" link2="rear_left_upper_leg" reason="Never" />
+  <disable_collisions link1="base_link" link2="rear_right_upper_leg" reason="Never" />
+
 </robot>
