@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
+import asyncio
+
 import rclpy
 from rclpy.node import Node
-from rclpy.action import ActionServer, ActionClient
+from rclpy.action import ActionServer
 from control_msgs.action import FollowJointTrajectory
-from bosdyn_msgs.action import ArmCartesianCommand
 from geometry_msgs.msg import PoseStamped
 import tf2_ros
-from control_msgs.action import GripperCommand
+from std_srvs.srv import Trigger
 from moveit_msgs.srv import GetPositionFK
+
+GRIPPER_OPEN_THRESHOLD = -0.785  # midpoint between open (0) and closed (-1.57)
 
 class ArmCartesianBridge(Node):
     def __init__(self):
@@ -21,8 +24,8 @@ class ArmCartesianBridge(Node):
             self.execute_callback
         )
 
-        self._cart_client = ActionClient(
-            self, ArmCartesianCommand, '/spot/arm_cartesian_command'
+        self._pose_pub = self.create_publisher(
+            PoseStamped, '/arm_pose_commands', 10
         )
 
         self._gripper_server = ActionServer(
@@ -30,14 +33,13 @@ class ArmCartesianBridge(Node):
             '/gripper_controller/follow_joint_trajectory',
             self.gripper_callback
         )
-        self._gripper_client = ActionClient(
-            self, GripperCommand,
-            '/spot/gripper_command'
-        )
+        self._open_gripper_client = self.create_client(Trigger, '/open_gripper')
+        self._close_gripper_client = self.create_client(Trigger, '/close_gripper')
 
     async def execute_callback(self, goal_handle):
         trajectory = goal_handle.request.trajectory
 
+        last_time = 0.0
         for point in trajectory.points:
             fk_req = GetPositionFK.Request()
             fk_req.header.frame_id = 'body'
@@ -49,20 +51,25 @@ class ArmCartesianBridge(Node):
             await fk_future
             pose = fk_future.result().pose_stamped[0].pose
 
-            cart_goal = ArmCartesianCommand.Goal()
-            cart_goal.root_frame_name = 'body'
-            p = cart_goal.pose_trajectory_in_task.points.add()
-            p.pose.position.x = pose.position.x
-            p.pose.position.y = pose.position.y
-            p.pose.position.z = pose.position.z
-            p.pose.rotation.w = pose.orientation.w
-            p.pose.rotation.x = pose.orientation.x
-            p.pose.rotation.y = pose.orientation.y
-            p.pose.rotation.z = pose.orientation.z
-            p.time_since_reference = point.time_from_start
+            point_time = (
+                point.time_from_start.sec
+                + point.time_from_start.nanosec * 1e-9
+            )
+            await asyncio.sleep(max(0.0, point_time - last_time))
+            last_time = point_time
 
-            self._cart_client.wait_for_server()
-            await self._cart_client.send_goal_async(cart_goal)
+            msg = PoseStamped()
+            msg.header.stamp = self.get_clock().now().to_msg()
+            msg.header.frame_id = 'body'
+            msg.pose.position.x = pose.position.x
+            msg.pose.position.y = pose.position.y
+            msg.pose.position.z = pose.position.z
+            msg.pose.orientation.x = pose.orientation.x
+            msg.pose.orientation.y = pose.orientation.y
+            msg.pose.orientation.z = pose.orientation.z
+            msg.pose.orientation.w = pose.orientation.w
+
+            self._pose_pub.publish(msg)
 
         goal_handle.succeed()
         return FollowJointTrajectory.Result()
@@ -73,12 +80,21 @@ class ArmCartesianBridge(Node):
         last_point = trajectory.points[-1]
         gripper_pos = last_point.positions[0]
 
-        goal = GripperCommand.Goal()
-        goal.command.position = gripper_pos
-        goal.command.max_effort = 50.0  # Newton
+        if gripper_pos > GRIPPER_OPEN_THRESHOLD:
+            client = self._open_gripper_client
+            service_name = '/open_gripper'
+        else:
+            client = self._close_gripper_client
+            service_name = '/close_gripper'
 
-        self._gripper_client.wait_for_server()
-        result = await self._gripper_client.send_goal_async(goal)
+        client.wait_for_service()
+        request = Trigger.Request()
+        result = await client.call_async(request)
+
+        if not result.success:
+            self.get_logger().warn(
+                f'{service_name} call failed: {result.message}'
+            )
 
         goal_handle.succeed()
         return FollowJointTrajectory.Result()
