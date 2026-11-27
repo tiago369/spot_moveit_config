@@ -17,6 +17,12 @@
   <depend>control_msgs</depend>
   <depend>bosdyn_msgs</depend>
   <depend>moveit_msgs</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>urdfdom_py</depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-scipy</exec_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

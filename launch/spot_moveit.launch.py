@@ -41,6 +41,7 @@ def generate_launch_description():
         package='moveit_ros_move_group',
         executable='move_group',
         output='screen',
+        emulate_tty=True,
         parameters=[
             robot_description_param,
             robot_description_semantic_param,
@@ -50,6 +51,29 @@ def generate_launch_description():
             {'ompl': ompl_planning_yaml},
             moveit_controllers_yaml,
             {'use_sim_time': False},
+            {'trajectory_execution.allowed_execution_duration_scaling': 2.0},
+            # No reliable /joint_states for the real arm in this stack --
+            # the SDK-based driver in use doesn't publish it (no
+            # joint_state_broadcaster running; same gap documented in
+            # grasp_pipeline's cu_robo_node.py, which works around it via
+            # TF+IK instead). trajectory_execution_manager's start-state
+            # validation blocks on a fresh /joint_states that never arrives
+            # ("couldn't receive full current joint state within 1s"),
+            # aborting execution before it even reaches arm_controller.
+            # allowed_start_tolerance <= 0 is MoveIt's own switch to skip
+            # that check -- our bridge's TF polling remains the real
+            # completion/safety check, this only disables the pre-execution
+            # state comparison that can't work here.
+            {'trajectory_execution.allowed_start_tolerance': 0.0},
+            # arm_cartesian_bridge now polls real TF until the hand frame
+            # actually converges (up to its own arm_feedback_timeout, 30s)
+            # instead of a fixed 5s sleep -- move_group's own execution
+            # timeout (scaling * planned_duration + margin) must stay above
+            # that real wait, or it cancels the goal while the arm is still
+            # legitimately moving (confirmed 2026-08-18: move_group timed
+            # out at ~30.6s and cancelled just before the bridge reported
+            # the hand frame in tolerance).
+            {'trajectory_execution.allowed_goal_duration_margin': 45.0},
         ],
     )
 
@@ -63,6 +87,7 @@ def generate_launch_description():
             robot_description_param,
             robot_description_semantic_param,
             robot_description_kinematics_param,
+            {'use_sim_time': False},
         ],
     )
 
@@ -70,6 +95,7 @@ def generate_launch_description():
         package='robot_state_publisher',
         executable='robot_state_publisher',
         output='screen',
+        emulate_tty=True,
         parameters=[robot_description_param],
     )
 
@@ -77,6 +103,7 @@ def generate_launch_description():
         package='tf2_ros',
         executable='static_transform_publisher',
         output='screen',
+        emulate_tty=True,
         arguments=['0', '0', '0', '0', '0', '0', 'world', 'body'],
     )
 
@@ -85,16 +112,19 @@ def generate_launch_description():
         executable='arm_cartesian_bridge',
         name='arm_cartesian_bridge',
         output='screen',
+        emulate_tty=True,
         parameters=[
             robot_description_param,
             robot_description_kinematics_param,
             {'root_frame': 'body'},
+            {'use_sim_time': False},
+            {'stream_full_trajectory': False},
         ],
     )
 
     return LaunchDescription([
-        static_tf,
-        robot_state_publisher,
+        # static_tf,
+        # robot_state_publisher,
         move_group_node,
         arm_bridge_node,
         rviz_node,

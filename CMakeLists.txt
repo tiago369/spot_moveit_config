@@ -17,4 +17,10 @@ install(PROGRAMS
   RENAME arm_cartesian_bridge
 )
 
+install(PROGRAMS
+  scripts/pose_tracking_monitor.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME pose_tracking_monitor
+)
+
 ament_package()
